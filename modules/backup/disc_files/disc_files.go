@@ -113,7 +113,7 @@ func Init(jp JobParams) (interfaces.Job, error) {
 				}
 
 				if !skipOfs {
-					ofsPart := misc.GetOfsPart(targetPattern, ofsFullPath)
+					ofsPart := getOfsPart(targetPattern, ofsFullPath)
 					ofs := src.Name + "/" + ofsPart
 
 					j.targets[ofs] = target{
@@ -133,6 +133,26 @@ func Init(jp JobParams) (interfaces.Job, error) {
 	}
 
 	return &j, nil
+}
+
+// getOfsPart() формирует элемент ключа для хеша target-ов
+func getOfsPart(regex, target string) string {
+	var pathParts []string
+
+	regexParts := strings.Split(regex, "/")
+	targetParts := strings.Split(target, "/")
+
+	for i, p := range regexParts {
+		if p != targetParts[i] {
+			pathParts = append(pathParts, targetParts[i])
+		}
+	}
+
+	if len(pathParts) > 0 {
+		return strings.Join(pathParts, "___")
+	}
+
+	return targetParts[len(targetParts)-1]
 }
 
 func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {

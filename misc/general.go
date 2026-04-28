@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/Masterminds/semver/v3"
@@ -53,25 +52,6 @@ func AllowedBackupTypesList() []string {
 		string(Redis),
 		string(External),
 	}
-}
-
-func GetOfsPart(regex, target string) string {
-	var pathParts []string
-
-	regexParts := strings.Split(regex, "/")
-	targetParts := strings.Split(target, "/")
-
-	for i, p := range regexParts {
-		if p != targetParts[i] {
-			pathParts = append(pathParts, targetParts[i])
-		}
-	}
-
-	if len(pathParts) > 0 {
-		return strings.Join(pathParts, "___")
-	}
-
-	return targetParts[len(targetParts)-1]
 }
 
 // CurrentDateTimeFmt() returns "2026-01-22_16-41"
