@@ -49,7 +49,7 @@ func InitExporter(s ExporterOpts) *Exporter {
 		),
 		DeliveryTime: prometheus.NewDesc(
 			prometheus.BuildFQName("nxs_backup", "delivery", "time"),
-			"Backup delivering time",
+			"Backup delivery time",
 			[]string{"project", "server", "job_name", "job_type", "source", "target"}, nil,
 		),
 		UpdateAvailable: prometheus.NewDesc(
