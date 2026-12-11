@@ -1,16 +1,14 @@
-## 2. How to configure ##
+## 2. How to Configure
 
-After nxs-backup installation to a server, you need to generate configuration as the config does not
-appear automatically.
-nxs-backup configuration files are located in the /etc/nxs-backup/ directory by default.
-The basic configuration has only the main configuration file nxs-backup.yml and an empty
-subdirectory conf.d, where files with job descriptions should be stored (one file per job).
-If the main config file does not exist, you will be prompted to add it at the first startup.
+After installing nxs-backup on a server, you need to generate a configuration because the configuration file does not appear automatically.
+The nxs-backup configuration files are located in the `/etc/nxs-backup/` directory by default.
+The basic configuration includes only the main configuration file `nxs-backup.yml` and an empty `conf.d` subdirectory, where job description files should be stored (one file per job).
+If the main configuration file does not exist, you will be prompted to create it on first startup.
 All configuration files are in YAML format.
 
-This is an example of an empty main config:
+This is an example of an empty main configuration:
 
-/etc/nxs-backup/nxs-backup.yml
+`/etc/nxs-backup/nxs-backup.yml`
 ```yaml
 server_name: localhost
 project_name: My Best Project
@@ -18,20 +16,20 @@ project_name: My Best Project
 loglevel: info
 
 notifications:
-  mail:
-    enabled: false
-  webhooks: []
+  mail:
+    enabled: false
+  webhooks: []
 storage_connections: []
 jobs: []
 include_job_configs: [ "conf.d/*.yml" ]
 ```
 
-You can generate a configuration file by running nxs-backup with the generate command and the options:
+You can generate a configuration file by running nxs-backup with the `generate` command and the following options:
 
-1. Backup type `-T [--backup-type] (required, backup type)`
+1. Backup type: `-T [--backup-type]` (required; the backup type).
 
 Available backup types:
-- files; 
+- files;
 - incr_files;
 - mysql;
 - mysql_xtrabackup;
@@ -42,8 +40,7 @@ Available backup types:
 - redis;
 - external.
 
-
-2. Storage `-S [--storage-types] (optional, space-separated list of storages according to the pattern <storage_name>=<storage_type>)`,
+2. Storage: `-S [--storage-types]` (optional; a space-separated list of storages in the format `<storage_name>=<storage_type>`).
 
 Available remote storage types:
 - s3;
@@ -54,42 +51,37 @@ Available remote storage types:
 - ftp;
 - webdav.
 
+3. Output: `-O [--out-path]` (optional; the path where the generated configuration should be saved).
 
-3. Output `-O [--out-path] (optional, the path where the generated config should be saved)`
+This will generate a configuration file for the job and output the details.
 
-This will generate a configuration file for the job and output the details. 
-
-For example, the next command will add an empty mysql backup job configuration file,
-located by path '/etc/nxs-backup/conf.d/mysql.yml' and add two remote storage connection parameters
-to the main config:
+For example, the following command will create an empty MySQL backup job configuration file at `/etc/nxs-backup/conf.d/mysql.yml` and add two remote storage connection parameters to the main configuration:
 ```sh
 $ sudo nxs-backup generate -T mysql -S aws=s3 dumps=scp
 nxs-backup: Successfully generated '/etc/nxs-backup/conf.d/mysql.yml' configuration file!
 ```
 
-Instead of generating configuration files, you can use the empty configuration files available here.
+Instead of generating configuration files, you can use the empty configuration files provided here.
 
-The next step is to fill up the generated configuration files. For details go to [[Usage]]
+The next step is to fill in the generated configuration files. For details, see [[Usage]].
 
-**Testing of Conﬁguration**
+**Testing the Configuration**
 
-You can verify that the configuration is correct by running nxs-backup with the -t option.
+You can verify that the configuration is correct by running nxs-backup with the `-t` option.
 
-The program will process all configurations, display error messages if errors are found, and then exit:
+The program will process all configuration files, display error messages if any errors are found, and then exit:
 ```sh
 $ sudo nxs-backup -t
 The configuration is correct.
 ```
 
-If the main configuration file is located on another path, you can define it with the optional
-parameter `-c/--config (the path to the main configuration file)`.
+If the main configuration file is located at another path, you can specify it with the optional parameter `-c/--config` (the path to the main configuration file).
 
-To run nxs-backup on a regular schedule, you must add a call of nxs-backup to your **crontab** or **cron.d**.
+To run nxs-backup on a regular schedule, you must add a call to nxs-backup in your **crontab** or **cron.d**.
 
-This is an example of the cron file defining rules for Cron daemon to run nxs-backup by schedule.
+This is an example of a cron file that defines rules for the cron daemon to run nxs-backup on a schedule.
 
-/etc/cron.d/nxs-backup
+`/etc/cron.d/nxs-backup`
 ```crontab
-0 2 * * *       root    /usr/sbin/nxs-backup start all
+0 2 * * *       root    /usr/sbin/nxs-backup start all
 ```
-

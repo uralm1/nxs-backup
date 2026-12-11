@@ -1,13 +1,13 @@
-## 4. Restore ##
+## 4. Restore
 
-### 4.1. List backups ###
+### 4.1. List backups
 
-To display a list of created backups on all storage, just use the command `nxs-backup ls backups`.
+To display a list of created backups on all storages, use the command `nxs-backup ls backups`.
 
 The command takes the name of a job or group of jobs as an argument.
-If no group is specified, the default value all is used.
+If neither is specified, the default value `all` is used.
 
-The example below shows a list of files for all jobs on all storage:
+The example below shows a list of files for all jobs on all storages:
 ```
 $ nxs-backup ls backups
 External backup jobs  # Group of exterbal backups
@@ -74,58 +74,56 @@ Positional arguments:
 Global options:
   --config PATH, -c PATH
                          Path to config file [default: /etc/nxs-backup/nxs-backup.yml]
-  --test-config, -t      Check if configuration correct
-  --help, -h             display this help and exit
-  --version              display version and exit
+  --test-config, -t      Check if configuration is correct
+  --help, -h             Display this help and exit
+  --version              Display version and exit
 ```
 
 
-### 4.2. File backups ###
+### 4.2. File backups
 
-#### 4.2.1. Discrete file backups ####
+#### 4.2.1. Discrete file backups
 
-To restore file backups, ensure that you have GNU tar of whatever version installed on your OS.
+To restore file backups, ensure that you have any version of GNU tar installed on your OS.
 Follow the usual rules for restoring from a GNU tar archive.
 
-Be careful: handling below replaces each file with its "counterpart" in the archive, so be sure what you do.
+Be careful: the procedure below replaces each file with its "counterpart" in the archive, so be sure what you are doing.
 ```sh
 sudo tar -xvpf /path/to/backup.tgz -C /
 ```
 
-As a result of executing this command, the files contained in the archive will be unpacked
-into the / directory, with their paths and access rights preserved and information about
-the extraction process displayed.
+As a result of executing this command, the files contained in the archive will be unpacked into the / directory, with their paths and permissions preserved and information about the extraction process displayed.
 
 
-### 4.3. Database backups ###
+### 4.3. Database backups
 
-#### 4.3.1. MySQL logical ####
+#### 4.3.1. MySQL logical
 
 Use standard tools for logical dump restoration.
 
-More information you can find on the official documentation pages mysql 8.0 mysql 5.7.
-Use a version of mysql, compatible with your database server version.
+More information can be found on the official documentation pages for MySQL 8.0 and MySQL 5.7.
+Use a version of MySQL compatible with your database server version.
 
-In general, the recovery order will be as follows: create the database to restore,
-uncompress (if the backup was compressed), and restore the backup.
+In general, the recovery order will be as follows: create the database to be restored,
+uncompress the backup (if the backup was compressed), and restore the backup.
 
 Step-by-step instruction:
 
-1. Log into mysql server:
+1. Log in to the MySQL server:
 ```
 $ mysql -u root -p
-- `-u` - user for loging to datase;
-- `-p` - shell will ask you to prompt for a password before connecting to a database;
+- `-u` - user for logging in to the database;
+- `-p` - shell will prompt you for a password before connecting to the database;
 ```
 
-2. Create database if it doesn't exist
+2. Create database if it does not exist:
 ```
 mysql> CREATE DATABASE production;
 ```
 
-3. Exit to OS shell
+3. Exit to the OS shell
 
-4. Restore DB dump from OS shell:
+4. Restore the DB dump from the OS shell:
 ```sh
 # syntax
 # mysql -u <username> -p <database_name> < /path/to/dump.sql
@@ -134,24 +132,23 @@ $ gunzip < /var/nxs-backup/db/mysql/production/daily/mysql_production_2022-08-08
 ```
 
 
-#### 4.3.2. MySQL physical (Xtrabackup) ####
+#### 4.3.2. MySQL physical (XtraBackup)
+Use Percona XtraBackup for physical backup restoration.
 
-Use Percona Xtrabackup for physical backup restoration.
+More information can be found on the official documentation pages for XtraBackup 8.0 and XtraBackup 2.4.
+Use a version of XtraBackup compatible with your database server version.
 
-More information can be found in the official documentation page xtrabackup 8.0 xtrabackup 2.4.
-Use a version of xtrabackup, compatible with your database server version.
-
-In general, the recovery order will be following: extract the backup to tmp directory, then restore
-it using xtrabackup.
+In general, the recovery order will be as follows: extract the backup to a tmp directory, then restore
+it using XtraBackup.
 
 Step-by-step instruction:
 
-1. Unarchive the backup to tmp directory:
+1. Extract the backup to a tmp directory:
 ```sh
 $ tar -xvf /var/nxs-backup/db/xtarbackup/production/daily/production_2022-07-08_02-12.tar.gz -C /var/nxs-backup/tmp/recover
 ```
 
-2. Prepare the backup for restoration. Skip this step if the option `prepare_xtrabackup` was enabled on backup creation.
+2. Prepare the backup for restoration. Skip this step if the option `prepare_xtrabackup` was enabled during backup creation.
 ```sh
 $ xtrabackup --prepare --target-dir=/var/nxs-backup/tmp/recover/
 ```
@@ -162,14 +159,13 @@ $ xtrabackup --move-back --target-dir=/var/nxs-backup/tmp/recover/
 ```
 
 
-#### 4.3.3. PSQL logical ####
+#### 4.3.3. PSQL logical
 
-For restoring logical PostgreSQL dump use the standard `psql` tool.
+To restore a logical PostgreSQL dump, use the standard `psql` tool.
 
-Detailed information can be found in the official PostgreSQL documentation.
+Detailed information can be found in the official PostgreSQL documentation.
 
-In general, the recovery order will be following: uncompress the backup (if the backup was compressed),
-then restore it using the `psql` tool.
+In general, the recovery order will be as follows: uncompress the backup (if the backup was compressed), then restore it using the `psql` tool.
 
 Examples:
 ```sh
@@ -180,63 +176,60 @@ $ gunzip < /var/nxs-backup/db/psql12/prod/daily/psql12_prod_2022_07_31_01-01.sql
 ```
 
 
-#### 4.3.4. PSQL physical ####
+#### 4.3.4. PSQL physical
 
-For restoring the physical PostgreSQL dump use the standard `pg_restore` tool.
+To restore a physical PostgreSQL dump, use the standard `pg_restore` tool.
 
-Detailed information can be found in the official PostgreSQL documentation.
+Detailed information can be found in the official PostgreSQL documentation.
 
-In general, the recovery order will be following: uncompress the backup (if the backup was compressed),
-then restore it using the `pg_restore` tool.
+In general, the recovery order will be as follows: uncompress the backup (if the backup was compressed), then restore it using the `pg_restore` tool.
 
 Examples:
 ```sh
 # Decompress dump
 $ gunzip /var/nxs-backup/db/psql13/daily/psql13_2022_08_02_01-01.tar.gz
-# Restoration of full dump (if you a performed backups of all databases)
-# If database already exists:
+# Restoration of a full dump (if you a performed backups of all databases)
+# If the database already exists:
 $ pg_restore -U postgres -d prod < /var/nxs-backup/db/psql13/daily/psql13_2022_08_02_01-01.tar
-# If database doesn't exists:
+# If the database does not exists:
 $ pg_restore -U postgres -C -d prod < /var/nxs-backup/db/psql13/daily/psql13_2022_08_02_01-01.tar
 ```
 
 
-#### 4.3.5. MongoDB ####
+#### 4.3.5. MongoDB
 
-For restoring MongoDB dump use the standard `mongorestore` tool.
+To restore a MongoDB dump, use the standard `mongorestore` tool.
 
 Detailed information can be found in the official MongoDB documentation.
 
-In general, the recovery order will be following: uncompress the backup, then restore it
-using the `mongorestore` tool.
+In general, the recovery order will be as follows: uncompress the backup, then restore it using the `mongorestore` tool.
 
 Step-by-step instruction:
 
-1. Extract the backup to tmp directory:
+1. Extract the backup to a tmp directory:
 ```sh
 $ tar -xvf /var/nxs-backup/db/mongo/production/prod/daily/prod_2022-09-02_02-12.tar.gz -C /var/nxs-backup/tmp/mongoresore
 ```
 
 2. Perform the recovery:
 ```sh
-# basic backup restore with collections drop
+# basic backup restore with collection drop
 $ mongorestore --drop --dir /var/nxs-backup/tmp/mongoresore/dump/prod
 
-# Restore only provided specific namespaces (collections) list
+# Restore only the specified list of namespaces (collections)
 $ mongorestore --drop --dir /var/nxs-backup/tmp/mongoresore/dump/prod --nsInclude sessions.collection'
 
-# Restore database without list of namespaces (collections)
+# Restore database excluding a list of namespaces (collections)
 $ mongorestore --drop --dir /var/nxs-backup/tmp/mongoresore/dump/prod --nsExclude sessions.collection'
 ```
 
 
-#### 4.3.6. Redis ####
+#### 4.3.6. Redis
 
-For restoring the Redis dump use the instructions below.
+To restore the Redis dump, use the instructions below.
 
-Detailed information can be found in theofficial Redis documentation.
-In general, the recovery order will be following: uncompress the backup, copy the backup to the Redis
-working directory, then restart the Redis.
+Detailed information can be found in the official Redis documentation.
+In general, the recovery order will be as follows: uncompress the backup, copy the backup to the Redis working directory, then restart Redis.
 
 Step-by-step instruction:
 
@@ -244,7 +237,7 @@ Step-by-step instruction:
 
 2. Change the Redis config `appendonly` flag to `no` (otherwise Redis will ignore your rdb file when it starts).
 
-3. Copy your backup rdb file to the Redis working directory (this is the dir option in your Redis config). Also, make sure your backup filename matches the `dbfilename` config option.
+3. Copy your backup rdb file to the Redis working directory (this is the `dir` option in your Redis config). Also, make sure your backup filename matches the `dbfilename` config option.
 ```sh
 $ gunzip /var/nxs-backup/db/redis/prod/daily/prod_2022-09-05_01-11.rdb.gz
 $ cp /var/nxs-backup/db/redis/prod/daily/prod_2022-09-05_01-11.rdb /var/lib/redis/dump.rdb   
@@ -256,9 +249,7 @@ $ chmod 660 /var/lib/redis/dump.rdb
 6. Restore the Redis config `appendonly` flag to `yes`
 
 
-#### 4.4.1. User-defined script backup ####
+#### 4.4.1. User-defined script backup
 
-When using a custom backup script, nxs-backup only serves to deliver backups to the storages
-and perform rotation.
-It is up to the user to take care of the correct restore method.
-
+When using a custom backup script, nxs-backup only handles delivering backups to storage and performing rotation.
+The user is responsible for ensuring the correct restore procedure.
