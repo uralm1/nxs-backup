@@ -87,7 +87,7 @@ func Load(out any, s Settings) error {
 
 	d, err := os.ReadFile(s.ConfPath)
 	if err != nil {
-		return fmt.Errorf("config error: %s", err)
+		return err
 	}
 
 	if err := confRead(
@@ -99,7 +99,7 @@ func Load(out any, s Settings) error {
 			unknownDeny: s.UnknownDeny,
 		},
 	); err != nil {
-		return fmt.Errorf("config error: %s", err)
+		return err
 	}
 
 	return nil
@@ -117,7 +117,7 @@ func LoadBytes(out any, s SettingsBytes) error {
 			unknownDeny: s.UnknownDeny,
 		},
 	); err != nil {
-		return fmt.Errorf("config error: %s", err)
+		return err
 	}
 
 	return nil

@@ -85,7 +85,7 @@ func Tar(o TarOpts) error {
 	var stderr bytes.Buffer
 	var args []string
 
-	args = append(args, "--format=pax")
+	args = append(args, "--format=pax") //same as "posix"
 
 	if o.Incremental {
 		args = append(args, "--listed-incremental="+o.Dst+".inc")
