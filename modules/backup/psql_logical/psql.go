@@ -66,12 +66,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if pg_dump available
-	err := misc.CheckAppViaVersion("pg_dump")
-	if err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -95,7 +89,7 @@ func Init(jp JobParams) (interfaces.Job, error) {
 
 		for _, key := range src.ExtraKeys {
 			if matched, _ := regexp.MatchString(`(-f|--file)`, key); matched {
-				return nil, fmt.Errorf("Forbidden usage \"--file|-f\" parameter as extra_keys for `postgresql` jobs type")
+				return nil, fmt.Errorf("Forbidden usage of \"--file|-f\" parameter in extra_keys for `postgresql` job type")
 			}
 		}
 
@@ -103,6 +97,7 @@ func Init(jp JobParams) (interfaces.Job, error) {
 		var databases []string
 		var connUrl *url.URL
 		var dbConn *sqlx.DB
+		var err error
 		udb := strings.Split(src.ConnectParams.User, "@")
 
 		if misc.Contains(src.TargetDBs, "all") {
@@ -174,6 +169,11 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: pg_dump
+	return misc.CheckAppViaVersion("pg_dump")
 }
 
 func (j *job) GetName() string {

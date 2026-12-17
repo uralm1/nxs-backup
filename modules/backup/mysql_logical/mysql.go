@@ -69,11 +69,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if mysqldump available
-	if err := misc.CheckAppViaVersion("mysqldump"); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -148,6 +143,11 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: mysqldump
+	return misc.CheckAppViaVersion("mysqldump")
 }
 
 func (j *job) GetName() string {

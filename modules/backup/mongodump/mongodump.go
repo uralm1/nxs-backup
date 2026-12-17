@@ -67,16 +67,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-
-	// check if mongodump is available
-	if err := misc.CheckAppViaVersion("mongodump"); err != nil {
-		return nil, err
-	}
-	// check if tar and gzip? available
-	if err := misc.CheckTar(); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -173,6 +163,14 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: tar, mongodump
+	if err := misc.CheckAppViaVersion("mongodump"); err != nil {
+		return err
+	}
+	return misc.CheckTar()
 }
 
 func (j *job) GetName() string {

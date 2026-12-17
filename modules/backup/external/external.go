@@ -79,6 +79,11 @@ func (j *job) SetOfsMetrics(_ string, metrics map[string]float64) {
 	}
 }
 
+func (j *job) CheckExternalTools() error {
+	// need: nothing
+	return nil
+}
+
 func (j *job) GetName() string {
 	return j.name
 }

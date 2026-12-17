@@ -9,6 +9,7 @@ type JobTargets map[string]TargetsOnStorages
 
 type Job interface {
 	SetOfsMetrics(ofs string, metrics map[string]float64)
+	CheckExternalTools() error
 	GetName() string
 	GetTempDir() string
 	GetType() misc.BackupType

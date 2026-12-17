@@ -55,11 +55,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if redis-cli available
-	if err := misc.CheckAppViaVersion("redis-cli"); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -104,6 +99,11 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: redis-cli
+	return misc.CheckAppViaVersion("redis-cli")
 }
 
 func (j *job) GetName() string {

@@ -62,15 +62,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if pg_basebackup available
-	if err := misc.CheckAppViaVersion("pg_basebackup"); err != nil {
-		return nil, err
-	}
-	// check if tar and gzip? available
-	if err := misc.CheckTar(); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -94,7 +85,7 @@ func Init(jp JobParams) (interfaces.Job, error) {
 
 		for _, key := range src.ExtraKeys {
 			if matched, _ := regexp.MatchString(`(-D|--pgdata=)`, key); matched {
-				return nil, fmt.Errorf("Forbidden usage \"--pgdata|-D\" parameter as extra_keys for `postgresql_basebackup` jobs type")
+				return nil, fmt.Errorf("Forbidden usage of \"--pgdata|-D\" parameter in extra_keys for `postgresql_basebackup` job type")
 			}
 		}
 
@@ -134,6 +125,14 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: tar, pg_basebackup
+	if err := misc.CheckAppViaVersion("pg_basebackup"); err != nil {
+		return err
+	}
+	return misc.CheckTar()
 }
 
 func (j *job) GetName() string {

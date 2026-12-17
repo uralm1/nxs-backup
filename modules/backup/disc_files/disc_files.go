@@ -59,11 +59,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if tar is available
-	if err := misc.CheckTar(); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -161,6 +156,11 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	}
 }
 
+func (j *job) CheckExternalTools() error {
+	// need: tar
+	return misc.CheckTar()
+}
+
 func (j *job) GetName() string {
 	return j.name
 }
@@ -240,7 +240,7 @@ func (j *job) DoBackup(logCh chan logger.LogRecord, tmpDir string) error {
 		tmpBackupFile := misc.GetFileFullPath(tmpDir, ofsPart, "tar", "", target.gzip)
 		err := os.MkdirAll(path.Dir(tmpBackupFile), os.ModePerm)
 		if err != nil {
-			logCh <- logger.Log(j.name, "").Errorf("Unable to create tmp dir with next error: %s", err)
+			logCh <- logger.Log(j.name, "").Errorf("Unable to create tmp dir with error: %s", err)
 			errs = append(errs, err)
 			continue
 		}

@@ -70,26 +70,7 @@ type SourceParams struct {
 	Prepare       bool
 }
 
-func getApp(t misc.BackupType) (app string) {
-	switch t {
-	case misc.MysqlXtrabackup:
-		app = "xtrabackup"
-	case misc.MariadbBackup:
-		app = "mariadb-backup"
-	}
-	return app
-}
-
 func Init(jp JobParams) (interfaces.Job, error) {
-	// check if backup application is available
-	if err := misc.CheckAppViaVersion(getApp(jp.BackupType)); err != nil {
-		return nil, err
-	}
-	// check if tar and gzip? available
-	if err := misc.CheckTar(); err != nil {
-		return nil, err
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -148,6 +129,24 @@ func (j *job) SetOfsMetrics(ofs string, metricsMap map[string]float64) {
 	for m, v := range metricsMap {
 		j.appMetrics.Job[j.name].TargetMetrics[ofs].Values[m] = v
 	}
+}
+
+func getApp(t misc.BackupType) (app string) {
+	switch t {
+	case misc.MysqlXtrabackup:
+		app = "xtrabackup"
+	case misc.MariadbBackup:
+		app = "mariadb-backup"
+	}
+	return app
+}
+
+func (j *job) CheckExternalTools() error {
+	// need: tar, getApp(BackupType) == xtrabackup or mariadb-backup
+	if err := misc.CheckAppViaVersion(getApp(j.backupType)); err != nil {
+		return err
+	}
+	return misc.CheckTar()
 }
 
 func (j *job) GetName() string {

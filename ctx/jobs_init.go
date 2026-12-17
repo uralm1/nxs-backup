@@ -383,7 +383,11 @@ func jobsInit(o jobsOpts) ([]interfaces.Job, error) {
 		if err != nil {
 			errs = append(errs, fmt.Errorf("Failed to init job `%s` with error: %w ", j.Name, err))
 		} else {
-			jobs = append(jobs, job)
+			if err = job.CheckExternalTools(); err != nil {
+				errs = append(errs, fmt.Errorf("Job `%s` error: %w ", j.Name, err))
+			} else {
+				jobs = append(jobs, job)
+			}
 		}
 
 	}
