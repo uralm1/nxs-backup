@@ -73,15 +73,6 @@ type SourceParams struct {
 }
 
 func Init(jp JobParams) (interfaces.Job, error) {
-	for _, src := range jp.Sources {
-		if src.DefaultsFile == "" {
-			continue
-		}
-		if err := validateDefaultsFile(src.DefaultsFile); err != nil {
-			return nil, fmt.Errorf("job %q source %q: invalid defaults_file %q: %w", jp.Name, src.Name, src.DefaultsFile, err)
-		}
-	}
-
 	j := job{
 		name:             jp.Name,
 		tmpDir:           jp.TmpDir,
@@ -191,6 +182,16 @@ func getApp(t misc.BackupType) (app string) {
 }
 
 func (j *job) CheckExternalTools() error {
+	// validate DefaultsFiles
+	for name, t := range j.targets {
+		if t.defaultsFile == "" {
+			continue
+		}
+		if err := validateDefaultsFile(t.defaultsFile); err != nil {
+			return fmt.Errorf("source %q: invalid defaults_file %q: %w", name, t.defaultsFile, err)
+		}
+	}
+
 	// need: tar, getApp(BackupType) == xtrabackup or mariadb-backup
 	if err := misc.CheckAppViaVersion(getApp(j.backupType)); err != nil {
 		return err

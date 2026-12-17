@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/uralm1/nxs-backup/misc"
 )
 
 func TestValidateDefaultsFile(t *testing.T) {
@@ -62,23 +64,26 @@ func TestValidateDefaultsFile(t *testing.T) {
 	})
 }
 
-func TestInitRejectsInvalidDefaultsFileBeforeToolChecks(t *testing.T) {
+func TestCheckExternalToolsRejectsInvalidDefaultsFileBeforeToolChecks(t *testing.T) {
 	missingPath := filepath.Join(t.TempDir(), "missing.cnf")
-	_, err := Init(JobParams{
-		Name: "physical-job",
-		Sources: []SourceParams{
-			{
-				Name:         "mysql-source",
-				DefaultsFile: missingPath,
-			},
-		},
-	})
-	if !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("Init() error = %v, want os.ErrNotExist", err)
+
+	j := job{
+		name:       "physical-job",
+		backupType: misc.MariadbBackup,
+		targets:    make(map[string]target),
 	}
-	for _, value := range []string{"physical-job", "mysql-source", "defaults_file", missingPath} {
+
+	j.targets["mysql-source"] = target{
+		defaultsFile: missingPath,
+	}
+
+	err := j.CheckExternalTools()
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("CheckExternalTools() error = %v, want os.ErrNotExist", err)
+	}
+	for _, value := range []string{"mysql-source", "defaults_file", missingPath} {
 		if !strings.Contains(err.Error(), value) {
-			t.Fatalf("Init() error %q does not contain %q", err, value)
+			t.Fatalf("CheckExternalTools() error %q does not contain %q", err, value)
 		}
 	}
 }
