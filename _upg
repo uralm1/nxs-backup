@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# waiting for go-multierror removal (has PR, not merged yet)
-#go get github.com/jlaffaye/ftp@6602e98
-# localized
-#go mod edit -replace github.com/jlaffaye/ftp@6602e98=./lib/ftp
+#fixed waiting for go-multierror removal (has PR, not merged yet)
+#go get github.com/jlaffaye/ftp
+#undo localized
+#undo go mod edit -replace github.com/jlaffaye/ftp@6602e98=./lib/ftp
 
 ## project abandoned, has critical panic fix PR, not merged
 ###go get github.com/hirochachacha/go-smb2
@@ -23,5 +23,5 @@
 
 #go get github.com/minio/minio-go/v7
 
-# v1.36.11 has DCE problem with go1.26
+#fixed v1.36.11 has DCE problem with go1.26
 #go get google.golang.org/protobuf

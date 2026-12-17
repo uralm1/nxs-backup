@@ -12,7 +12,7 @@ require (
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-redis/redis/v8 v8.11.5
 	github.com/go-sql-driver/mysql v1.11.0
-	github.com/jlaffaye/ftp v0.2.1-0.20251026020404-6602e981a1bb
+	github.com/jlaffaye/ftp v0.2.4
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/juju/ratelimit v1.0.2
 	github.com/klauspost/pgzip v1.3.1
@@ -104,5 +104,3 @@ require (
 	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/alexcesaro/quotedprintable.v3 v3.0.0-20150716171945-2caba252f4dc // indirect
 )
-
-replace github.com/jlaffaye/ftp v0.2.1-0.20251026020404-6602e981a1bb => ./lib/ftp
