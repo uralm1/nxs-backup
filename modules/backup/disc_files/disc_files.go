@@ -240,7 +240,7 @@ func (j *job) DoBackup(logCh chan logger.LogRecord, tmpDir string) error {
 		tmpBackupFile := misc.GetFileFullPath(tmpDir, ofsPart, "tar", "", target.gzip)
 		err := os.MkdirAll(path.Dir(tmpBackupFile), os.ModePerm)
 		if err != nil {
-			logCh <- logger.Log(j.name, "").Errorf("Unable to create tmp dir with error: %s", err)
+			logCh <- logger.Log(j.name, "").Errorf("Unable to create tmp dir, error: %s", err)
 			errs = append(errs, err)
 			continue
 		}
@@ -258,8 +258,7 @@ func (j *job) DoBackup(logCh chan logger.LogRecord, tmpDir string) error {
 				metrics.BackupTime: float64(time.Since(startTime).Nanoseconds() / 1e6),
 			})
 			logCh <- logger.Log(j.name, "").Errorf("Failed to create temp backup \"%s\". Error: %v", tmpBackupFile, err)
-			var serr targz.Error
-			if errors.As(err, &serr) {
+			if serr, ok := errors.AsType[targz.Error](err); ok {
 				logCh <- logger.Log(j.name, "").Debugf("STDERR: %s", serr.Stderr)
 			}
 			errs = append(errs, err)

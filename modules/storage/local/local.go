@@ -126,16 +126,16 @@ func (l *Local) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart s
 		dir, err := os.Open(backupDir)
 		if err != nil {
 			if errors.Is(err, fs.ErrNotExist) {
-				logCh <- logger.Log(jobName, l.GetName()).Debugf("Backups directory `%s` not found. Continue.", backupDir)
+				logCh <- logger.Log(jobName, l.GetName()).Debugf("Backup directory `%s` is not found. Continue.", backupDir)
 				continue
 			}
-			logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to open directory '%s' with error: %s", backupDir, err)
+			logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to open directory '%s', error: %s", backupDir, err)
 			return err
 		}
 
 		lFiles, err := dir.ReadDir(-1)
 		if err != nil {
-			logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to read files in directory '%s' with error: %s", backupDir, err)
+			logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to read files in directory '%s', error: %s", backupDir, err)
 			return err
 		}
 
@@ -224,7 +224,7 @@ func (l *Local) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart s
 
 		if delFile {
 			if err := os.Remove(file); err != nil {
-				logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to delete file '%s' with error: %s",
+				logCh <- logger.Log(jobName, l.GetName()).Errorf("Failed to delete file '%s', error: %s",
 					file, err)
 				errs = append(errs, err)
 			} else {

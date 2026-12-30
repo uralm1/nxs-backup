@@ -151,7 +151,7 @@ func (n *NFS) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 				logCh <- logger.Log(jobName, n.name).Debugf("Directory '%s' not exist. Skipping rotation.", backupDir)
 				continue
 			}
-			logCh <- logger.Log(jobName, n.name).Errorf("Failed to read files in remote directory '%s' with error: %s", backupDir, err)
+			logCh <- logger.Log(jobName, n.name).Errorf("Failed to read files in remote directory '%s', error: %s", backupDir, err)
 			return err
 		}
 
@@ -162,7 +162,7 @@ func (n *NFS) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 			}
 			f, _, err := n.target.Lookup(path.Join(backupDir, file.Name()))
 			if err != nil {
-				logCh <- logger.Log(jobName, n.name).Errorf("Failed to read file '%s' with error: %s", file.Name(), err)
+				logCh <- logger.Log(jobName, n.name).Errorf("Failed to read file '%s', error: %s", file.Name(), err)
 				return err
 			}
 			nfsFiles = append(nfsFiles, f)
@@ -177,7 +177,7 @@ func (n *NFS) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 		for _, file := range r_files {
 			err = n.target.Remove(path.Join(backupDir, file))
 			if err != nil {
-				logCh <- logger.Log(jobName, n.name).Errorf("Failed to delete '%s' in directory '%s' with error: %s",
+				logCh <- logger.Log(jobName, n.name).Errorf("Failed to delete '%s' in directory '%s', error: %s",
 					file, backupDir, err)
 				errs = append(errs, err)
 			} else {

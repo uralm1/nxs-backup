@@ -97,7 +97,7 @@ func (sb *startBackup) Run() {
 		err = lock.TryLock()
 	}
 	if err != nil {
-		err = fmt.Errorf("Can't start nxs-backup. Another nxs-backup process is already running. ")
+		err = fmt.Errorf("Can not start nxs-backup. Another nxs-backup process is already running. ")
 		sb.evCh <- logger.Log("", "").Error(err)
 		return
 	}

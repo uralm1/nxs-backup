@@ -183,7 +183,7 @@ func (s *SMB) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 			if os.IsNotExist(err) {
 				continue
 			}
-			logCh <- logger.Log(jobName, s.name).Errorf("Failed to read files in remote directory '%s' with error: %s", backupDir, err)
+			logCh <- logger.Log(jobName, s.name).Errorf("Failed to read files in remote directory '%s', error: %s", backupDir, err)
 			return err
 		}
 
@@ -196,7 +196,7 @@ func (s *SMB) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 		for _, file := range r_files {
 			f_path := path.Join(backupDir, file)
 			if err := s.share.Remove(f_path); err != nil {
-				logCh <- logger.Log(jobName, s.name).Errorf("Failed to delete file '%s' with error: %s", f_path, err)
+				logCh <- logger.Log(jobName, s.name).Errorf("Failed to delete file '%s', error: %s", f_path, err)
 				errs = append(errs, err)
 			} else {
 				logCh <- logger.Log(jobName, s.name).Infof("Deleted old backup file '%s'", f_path)
