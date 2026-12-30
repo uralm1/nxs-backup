@@ -145,7 +145,7 @@ func (n *NFS) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 		}
 
 		backupDir := path.Join(n.backupPath, ofsPart, p.String())
-		nfsFilesPlus, err := n.target.ReadDirPlus(backupDir)
+		files, err := n.target.ReadDirPlus(backupDir)
 		if err != nil {
 			if os.IsNotExist(err) {
 				logCh <- logger.Log(jobName, n.name).Debugf("Directory '%s' not exist. Skipping rotation.", backupDir)
@@ -155,23 +155,19 @@ func (n *NFS) deleteDiscBackup(logCh chan logger.LogRecord, jobName, ofsPart str
 			return err
 		}
 
-		nfsFiles := make([]fs.FileInfo, 0, len(nfsFilesPlus))
-		for _, file := range nfsFilesPlus {
+		objs := NewRotationObjects(len(files))
+		for _, file := range files {
 			if file.Name() == ".." || file.Name() == "." {
 				continue
 			}
 			f, _, err := n.target.Lookup(path.Join(backupDir, file.Name()))
 			if err != nil {
-				logCh <- logger.Log(jobName, n.name).Errorf("Failed to read file '%s', error: %s", file.Name(), err)
-				return err
+				logCh <- logger.Log(jobName, n.name).Errorf("Failed to read file '%s', skipped, error: %s", file.Name(), err)
+				continue
 			}
-			nfsFiles = append(nfsFiles, f)
+			objs.AddObject(file.Name(), f.ModTime())
 		}
 
-		objs := NewRotationObjects(len(nfsFiles))
-		for _, file := range nfsFiles {
-			objs.AddObject(file.Name(), file.ModTime())
-		}
 		r_files := DGetRotatedObjects(objs, retentionCount, retentionDate, n.Retention.UseCount, safe_rotation)
 
 		for _, file := range r_files {
